@@ -1,0 +1,88 @@
+     A*%%TS  SD  20231117  101437  MIKEW       REL-V7R3M0  5770-WDS   
+     A*%%EC                                                           
+     A                                      DSPSIZ(24 80 *DS3)        
+     A                                      MSGLOC(24)                
+     A                                      PRINT                     
+     A                                      CF01(01 'UPDATE')         
+     A                                      CA03(03 'EXIT')           
+     A                                      CA12(12 'RESET')          
+     A          R FMT01                                               
+     A                                  1  2'VTD100'                  
+     A                                      COLOR(BLU)                
+     A            @SITE         50A  O  1 15                          
+     A                                  2 33'Cemetery Inquiry'        
+     A                                      DSPATR(ND)                
+     A                                  9 13'Date of Birth:'          
+     A N51                                  DSPATR(ND)                
+     A                                      DSPATR(HI)               
+     A                                 11 13'Date of Death:'         
+     A N51                                  DSPATR(ND)               
+     A                                      DSPATR(HI)               
+     A                                  6 13'Record ID:'             
+     A                                      DSPATR(HI)               
+     A                                  7 13'First Name:'            
+     A N51                                  DSPATR(ND)               
+     A                                      DSPATR(HI)       
+     A                                 10 13'DOB Year:'            
+     A N51                                  DSPATR(ND)             
+     A                                      DSPATR(HI)             
+     A                                 12 13'DOD Year:'            
+     A N51                                  DSPATR(ND)             
+     A                                      DSPATR(HI)             
+     A                                 13 13'War Record:'          
+     A N51                                  DSPATR(ND)             
+     A                                      DSPATR(HI)     
+     A                                 15 13'Cemetery:'           
+     A N51                                  DSPATR(ND)            
+     A                                      DSPATR(HI)            
+     A                                  8 13'Last Name:'          
+     A N51                                  DSPATR(ND)            
+     A                                      DSPATR(HI)            
+     A                                 14 13'Branch:'             
+     A N51                                  DSPATR(ND)            
+     A                                      DSPATR(HI)      
+     A                                 22  2'F1=Update'         
+     A N51                                  DSPATR(ND)          
+     A                                      COLOR(BLU)          
+     A                                 22 16'F3=Exit'           
+     A                                      COLOR(BLU)          
+     A                                 22 62'F12=Reset'         
+     A N51                                  DSPATR(ND)          
+     A                                      COLOR(BLU)          
+     A            DRECID         6Y 0B  6 31       
+     A  51                                  DSPATR(PR)                  
+     A  21                                  ERRMSG('Invalid Record Number' 21)
+     A                                      EDTCDE(Z)                   
+     A                                      CHECK(RB)                   
+     A            DDOB            L  B  9 31DATFMT(*USA)                
+     A                                      MAPVAL(('01/01/0001' *BLANK)) 
+     A N51                                  DSPATR(ND)                  
+     A N51                                  DSPATR(PR)                  
+     A            DDOBY          4A  B 10 31 
+     A N51                                  DSPATR(ND)                 
+     A N51                                  DSPATR(PR)                 
+     A            DDOD            L  B 11 31DATFMT(*USA)               
+     A                                      MAPVAL(('01/01/0001' *BLANK))
+     A N51                                  DSPATR(ND)                 
+     A N51                                  DSPATR(PR)                 
+     A            DDODY          4A  B 12 31                           
+     A N51                                  DSPATR(ND)                 
+     A N51                                  DSPATR(PR)           
+     A            DCEM          23A  B 15 31                    
+     A N51                                  DSPATR(ND)          
+     A N51                                  DSPATR(PR)          
+     A            DLINK         40A  O 16 31                    
+     A N51                                  DSPATR(ND)          
+     A            DBRANCH       40A  B 14 31                    
+     A N51                                  DSPATR(ND)          
+     A N51                                  DSPATR(PR)          
+     A            DWARREC       40A  B 13 31         
+     A N51                                  DSPATR(ND)          
+     A N51                                  DSPATR(PR)          
+     A            DLNAME        20A  B  8 31                    
+     A N51                                  DSPATR(ND)          
+     A N51                                  DSPATR(PR)          
+     A            DFNAME        20A  B  7 31                    
+     A N51                                  DSPATR(ND)          
+     A N51                                  DSPATR(PR)          
+     A          R BLANK                                         
