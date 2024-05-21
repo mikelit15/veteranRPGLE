@@ -1,0 +1,28 @@
+     A          R VREC                      TEXT('Veteran Registration File') 
+     A                                                                
+     A            VID            6P         COLHDG('RECORD ID')       
+     A            VLNAME        20A         COLHDG('Last Name')       
+     A            VFNAME        20A         COLHDG('First Name')      
+     A            VMNAME        20A         COLHDG('Middle Name')     
+     A            VSUF          10A         COLHDG('Suffix')          
+     A            VDOB            L         COLHDG('Date Of Birth')   
+     A                                      DATFMT(*USA)              
+     A            VDOBY          4A         COLHDG('DOB YEAR')        
+     A            VDOD            L         COLHDG('Date Of Death')   
+     A                                      DATFMT(*USA)              
+     A            VDODY          4A         COLHDG('DOD YEAR')        
+     A            VWARREC       75A         COLHDG('War Record')      
+     A                                      VARLEN(20)                
+     A            VCLNWAR       60A         COLHDG('Clean War Record')
+     A                                      VARLEN(20)                 
+     A            VBRANCH       75A         COLHDG('Branch Of Service')
+     A                                      VARLEN(20)                 
+     A            VCLNBRN       35A         COLHDG('Clean Branch')     
+     A                                      VARLEN(20)                 
+     A            VCEM          30A         COLHDG('Cemetary')         
+     A                                      VARLEN(10)                 
+     A            VIMG          33A         COLHDG('Image')            
+     A                                      VARLEN(10)      
+     A                                                         
+     A                                                         
+     A          K VID                                          
