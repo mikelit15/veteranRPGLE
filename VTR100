@@ -1,0 +1,134 @@
+H*option(*nodebugio)                                                    
+ *---------------------------------------------------------------       
+ * File definitions                                                     
+ *---------------------------------------------------------------       
+   dcl-f VTD100 workstn infds(FileInfo);                                
+   dcl-f RGPF00 disk  usage(*input) keyed;                              
+   dcl-f VTPF01 disk  usage(*update) keyed;                             
+                                                                        
+ *---------------------------------------------------------------       
+ * Data Structures                                                      
+ *---------------------------------------------------------------       
+  dcl-ds SDS;                                                           
+    wUserName char(10) pos(254);                                        
+  end-ds;                                                               
+                                                                        
+  dcl-ds *n;                        
+    STDESC char(30) pos(1);             
+  end-ds;                               
+                                        
+  dcl-ds *n;                            
+    wStpDate  packed(8:0) pos(1);       
+    wStpMMDD  packed(4:0) pos(1);       
+    wStpYYYY  packed(4:0) pos(5);       
+  end-ds;   
+                                                                    
+  dcl-ds FileInfo;                                                  
+    KeyPressed char(1) pos(369);                                    
+  end-ds;                                                           
+                                                                    
+  dcl-s  @RECTP like(SRECTP);                                       
+  dcl-s  @RECID like(SRECID);                                       
+  dcl-s  @CTKEY like(SCTKEY);                                       
+                                                                    
+ *---------------------------------------------------------------   
+ *  Constants                                                       
+ *---------------------------------------------------------------   
+  dcl-c EnterKey const(x'F1');                                      
+  dcl-c cLink 'HTTP://IBM.COM';                                     
+ *---------------------------------------------------------------   
+ * Initial entry loop - shows one input field, RECORD ID            
+ *---------------------------------------------------------------   
+  Dou *IN03 = *On;                                                  
+   Exfmt FMT01;      
+ *---------------------------------------------------------------      
+ * If F12, reset screen - IN51 turns off secondary fields              
+ *---------------------------------------------------------------      
+   If *IN12 = *On;                                                     
+     *IN51 = *Off;                                                     
+     DRECID = 0;                                                       
+     Iter;                                                             
+   Endif;                                                              
+ *---------------------------------------------------------------     
+ * Receives record data based on Record ID input                      
+ *---------------------------------------------------------------     
+ * *In51 = *On;                                                       
+   VID = DRECID;                                                      
+   *In51 = *On;                                                       
+   Chain VID VTPF01;                                                  
+   If %found(VTPF01);                                                 
+     *In32 = *On;                                                     
+     DLNAME = VLNAME;     
+     DFNAME = VFNAME;                        
+     DDOBY = VDOBY;                          
+     DDODY = VDODY;                          
+     DDOB = VDOB;                            
+     DDOD = VDOD;                            
+     DWARREC = VWARREC;                      
+     DBRANCH = VBRANCH;                      
+     DCEM = VCEM;                            
+     DLink = cLink;                                                    
+     Exsr $Fmt01;                                                      
+   Else;                                                               
+     *In21 = *On;                                                      
+   Endif;                                                              
+  Enddo;                                                               
+                                                                       
+                                                                       
+ *---------------------------------------------------------------      
+ * Displays record's data fields                                               
+ *---------------------------------------------------------------     
+  *INLR = *On;                                                        
+  Begsr $Fmt01;                                                       
+   Dou *IN03 = *On;                                                   
+     Exfmt FMT01;                                                     
+     If *IN12 = *On;                                                  
+       *In51 = *Off;                                                  
+       DRECID = *Zero;                                                
+       LeaveSR;    
+     Endif;                                                          
+   Select;                                                           
+ *---------------------------------------------------------------    
+ * Updates record data if F1 pressed                                 
+ *---------------------------------------------------------------    
+   When *IN01 = *On;                                                 
+ *   Exsr $VldFields;                                                
+ *   If *IN22 = *On;                                                 
+ *     Iter;            
+ *   ENDIF;                                                        
+     VLNAME = DLNAME;                                              
+     VFNAME = DFNAME;                                              
+     VDOBY = DDOBY;                                                
+     VDODY = DDODY;                                                
+     VDOB = DDOB;                                                  
+     VDOD = DDOD;                                                  
+     VWARREC = DWARREC;                                            
+     VBRANCH = DBRANCH;          
+     VCEM = DCEM;                                                      
+     Update VREC;                                                      
+     *In51 = *Off;                                                     
+     DRECID = *Zero;                                                   
+     LeaveSR;                                                          
+ *---------------------------------------------------------------      
+ * , if enter key pressed                                              
+ *---------------------------------------------------------------      
+   When KeyPressed = EnterKey;   
+ *   Exsr $VldFields;                                                  
+     Iter;                                                             
+     Endsl;                                                            
+   Enddo;                                                              
+  Endsr;                                                               
+                                                                       
+                                                                       
+ *---------------------------------------------------------------      
+ * $INZSR         
+ *---------------------------------------------------------------      
+  Begsr *INZSR;                                                        
+      @RECTP = 'D';                                                    
+      @RECID = *Blanks;                                                
+      @CTKEY = *Blanks;                                                
+      CHAIN (@RECTP:@RECID:@CTKEY) RGPF00;                             
+      If %found(RGPF00);                                               
+          @SITE = %trimr(SCTDTA);                                      
+      Endif;    
+  Endsr;           
