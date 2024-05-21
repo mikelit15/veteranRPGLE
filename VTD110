@@ -1,0 +1,64 @@
+     A*%%TS  SD  20231208  142502  MIKEW       REL-V7R3M0  5770-WDS   
+     A*%%EC                                                           
+     A                                      DSPSIZ(24 80 *DS3)        
+     A                                      MSGLOC(24)                
+     A                                      PRINT                     
+     A                                      CF01(01 'UPDATE')         
+     A                                      CA03(03 'EXIT')           
+     A                                      CA12(12 'RESET')          
+     A          R SFL01                     SFL                       
+     A            SFLRRN         4S 0H                                
+     A            SLNAME        20A  O  9  9                          
+     A            SFNAME        20A  O  9 30                          
+     A            SID            6A  O  9  2                          
+     A            SDODY          4A  O  9 51                          
+     A            SCEM          23A  O  9 57                               
+     A                                                              
+     A          R CTL01                     SFLCTL(SFL01)           
+     A                                      SFLSIZ(0013)            
+     A                                      SFLPAG(0013)            
+     A                                      OVERLAY                 
+     A                                      PAGEDOWN(25)            
+     A                                      PAGEUP(26)              
+     A  31                                  SFLDSP                  
+     A  30                                  SFLDSPCTL               
+     A N30                                  SFLCLR    
+     A  32                                  SFLEND(*MORE)          
+     A                                  1  2'VTD110'               
+     A                                      COLOR(BLU)             
+     A            @SITE2        50A  O  1 15                       
+     A                                  2 34'Veteran Search'       
+     A                                      DSPATR(HI)             
+     A                                  3  2'Last Name :'          
+     A                                      DSPATR(HI)             
+     A            D2LNAME       40   B  3 14CHECK(LC)          
+     A  21                                  ERRMSG('Invalid Search Name' 21)
+     A                                  5 14'First Name:'              
+     A                                      DSPATR(HI)                 
+     A            D2FNAME       40   B  5 26CHECK(LC)                  
+     A                                                                 
+     A                                  5  2'Optional...'              
+     A                                      DSPATR(HI)                 
+     A                                  6 43'Year of Death:'           
+     A                                      DSPATR(HI)            
+     A            D2DODY         4M  B  6 58                      
+     A                                  4  2'Cemetery  :'         
+     A                                      DSPATR(HI)            
+     A            D2CEM         20   B  4 14CHECK(LC)             
+     A                                  6 14'Year of Birth:'      
+     A                                      DSPATR(HI)            
+     A                                  6 35'and/or'              
+     A                                      DSPATR(HI)            
+     A            D2DOBY         4M  B  6 29     
+     A  31                              8  2'ID     Record Name                -       
+     A                                                     DODY  Cemetery      -
+     A                                               '                
+     A                                      DSPATR(HI)                
+     A                                      DSPATR(UL)                
+     A          R FOOTER                                              
+     A                                 23 16'F3=Exit'                 
+     A                                      COLOR(BLU)                
+     A                                 23 62'F12=Reset'   
+     A                                      COLOR(BLU)       
+     A                                 23 27'F4=Prompt'      
+     A                                      COLOR(BLU)       
