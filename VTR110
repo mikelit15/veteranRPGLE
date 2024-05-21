@@ -1,0 +1,127 @@
+**FREE                                                                
+  ctl-opt option(*nodebugio:*srcstmt:*nounref) dftactgrp(*no);        
+                                                                      
+  dcl-f VTD110 workstn infds(FileInfo) sfile(SFL01:SFLRRN);           
+  dcl-f VTLF01A disk usage(*input) keyed;                             
+                                                                      
+  dcl-ds FileInfo;                                                    
+    KeyPressed char(1) pos(369);                                      
+  end-ds;                                                             
+                                                                      
+  dcl-c EnterKey const(x'F1');                                        
+  dcl-s LastLNAME like(VLNAME);                                       
+  dcl-s FirstLNAME like(VLNAME);                                      
+  dcl-s StartKey like(VID);                                           
+  dcl-s twoPage ind inz(*off);                                        
+                                                          
+D wLNAME          S                   like(VLNAME)               
+D w2LNAME         S                   like(VLNAME)               
+D wFNAME          S                   like(VFNAME)               
+  setll *loval VTLF01A;                                          
+  *In30 = *off;                                                  
+  *In31 = *off;                                                  
+  write CTL01;                                                   
+  *In30 = *on;                                                   
+  dou *In03;                        
+   write FOOTER;                                 
+   exfmt CTL01;                                  
+   *In21 = *off;                                 
+   if *In12;                                     
+     *In31 = *off;                               
+     *In32 = *off;                               
+     D2LNAME = *BLANKS;                          
+   elseif *In26;                                 
+     PageUp();     
+    elseif *In25;                                              
+      if *In32;                                                
+        iter;                                                  
+      endif;                                                   
+      PageDown();                                              
+    else;                                                      
+      if EnterKey = *on and *in25 = *off and *in26 = *off;     
+        *In32 = *off;                                          
+      endif;                        
+      wLNAME = D2LNAME;                             
+      setll (wLNAME) VTLF01A;                       
+      reade wLNAME VTLF01A;                         
+      if not %eof(VTLF01A);                         
+        FirstLNAME = VFNAME;                        
+        StartKey = VID;                             
+      endif;                                        
+      setll (wLNAME) VTLF01A;                       
+      twoPage = *off;                  
+      LoadSubfile();                         
+      if *in32;                              
+        twoPage = *on;                       
+      endif;                                 
+    endif;                                   
+  enddo;                                     
+  *inlr = *on;                               
+                                             
+  dcl-proc LoadSubfile;   
+    *In30 = *off;                               
+    write CTL01;                                
+    *In30 = *on;                                
+    for SFLRRN = 1 to 13;                       
+      reade VLNAME VTLF01A;                     
+      if not %eof(VTLF01A);                     
+        if SFLRRN = 1;                          
+          FirstLNAME = VFNAME;                  
+        endif;      
+        SLNAME = VLNAME;                               
+        SFNAME = VFNAME;                               
+        SID = %char(VID);                              
+        SDODY = VDODY;                                 
+        SCEM = VCEM;                                   
+        write SFL01;                                   
+        LastLNAME = VFNAME;                            
+      else;                                            
+        SLNAME = '** END OF SEARCH **';    
+        SFNAME = *BLANKS;                             
+        SID = *BLANKS;                                
+        SDODY = *BLANKS;                              
+        SCEM = *BLANKS;                               
+        write SFL01;                                  
+        *In32 = *on;                                  
+        leave;                                        
+      endif;                                          
+    endfor;           
+    *In31 = *on;                              
+    *In25 = *off;                             
+    *In26 = *off;                             
+  end-proc;                         
+
+  dcl-proc PageUp;                                           
+    if twoPage;                                              
+      wLNAME = D2LNAME;                                      
+      setll (wLNAME) VTLF01A;                                
+      LoadSubfile();                                         
+      return;                                                
+    elseif *In32;                                            
+      setll (wLNAME: w2LNAME) VTLF01A;                       
+      reade wLNAME VTLF01A;                                  
+      *in32 = *off;                                          
+    else;                                                    
+      for SFLRRN = 1 to 25;                                  
+        readp VTLF01A;    
+        if StartKey = VID;                           
+          wLNAME = D2LNAME;                          
+          setll (wLNAME) VTLF01A;                    
+          LoadSubfile();                             
+          *In32 = *off;                              
+          return;                                    
+        endif;                                       
+      endfor;                                        
+      LastLNAME = VFNAME;    
+      setll (VLNAME: LASTLNAME) VTLF01A;              
+    endif;                                            
+    *In32 = *off;                                     
+    LoadSubfile();                                    
+  end-proc;                                           
+                                                      
+  dcl-proc PageDown;                                  
+    w2LNAME = FirstLNAME;                             
+    setll (wLNAME: LastLNAME) VTLF01A;    
+    reade wLNAME VTLF01A;                        
+    LoadSubfile();                               
+  end-proc;                                      
