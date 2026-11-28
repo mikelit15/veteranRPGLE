@@ -1,34 +1,19 @@
 # Veteran registration on IBM i
 
-Two RPGLE programs provide 5250 access to a veteran registration file. The inquiry program looks up an existing record by numeric ID and allows edits. The search program reads a surname index and pages through matching records.
-
-## Follow a surname search in the source
-
-Start with [VTLF01A](VTLF01A). Its two keys order the underlying records by last name and then first name. In [VTR110](VTR110), the surname from the display is used to position the file and read equal keys. `LoadSubfile` writes up to 13 entries per page, including an end marker when it reaches the end of the matches.
+A records clerk can look up a veteran by ID or find an ID by surname on a 5250 terminal. Two ILE RPG programs share the same registration records. The search displays names, death years, cemeteries and IDs, giving the clerk enough information to pick a record and open it in the inquiry program.
 
 ![Source definitions showing the physical file keyed by veteran ID, and the logical file over the same records keyed by surname and given name.](docs/screenshots/record-keys.png)
 
-*The DDS definitions for the two access paths. Both refer to record format VREC.*
+## One file, two ways to find a record
 
-| Member | Purpose |
+| Source members | What they do |
 | --- | --- |
-| [VTPF01](VTPF01) | Physical file containing IDs, names, dates, service fields, cemetery, and an image reference. |
-| [VTLF01A](VTLF01A) | Logical file over `VTPF01` used by the surname search. |
-| [VTD100](VTD100) / [VTR100](VTR100) | Inquiry display and RPG program. Enter an ID to retrieve a record. F1 writes field changes, F12 resets, and F3 exits. |
-| [VTD110](VTD110) / [VTR110](VTR110) | Search display and RPG program. Enter a surname, then page through IDs, names, death years, and cemeteries. The program reads the surname field for filtering. |
+| [VTPF01](VTPF01) and [VTLF01A](VTLF01A) | IBM i Data Description Specifications (DDS) define the physical file keyed by veteran ID and a logical file keyed by last name and first name. Both expose the same record format, `VREC`. |
+| [VTD110](VTD110) and [VTR110](VTR110) | The display accepts a surname. The RPG program positions the logical file on that key, reads matching entries, and writes up to 13 subfile rows per page, including an end marker when it reaches the last match. |
+| [VTD100](VTD100) and [VTR100](VTR100) | The inquiry display retrieves one ID with its names, dates, service fields, cemetery, and image reference. F1 writes changes to the physical file. F12 resets the display and F3 exits. |
 
-## Prepare an IBM i test library
+The terminal screens are DDS display files. The RPG source handles keystrokes and file access on the IBM i host. The inquiry program also reads a site label from `RGPF00`, a separate keyed file supplied at the installation.
 
-You need an IBM i system with DDS and ILE RPG compilation tools, a 5250 session, and test records. The repository contains six source members. Preserve their source columns when transferring them. The following example assumes a new test library called `VETTEST`, with the four DDS members in `QDDSSRC` and both RPG members in `QRPGLESRC`.
+## Try it in a test library
 
-```cl
-ADDLIBLE LIB(VETTEST)
-CRTPF FILE(VETTEST/VTPF01) SRCFILE(VETTEST/QDDSSRC)
-CRTLF FILE(VETTEST/VTLF01A) SRCFILE(VETTEST/QDDSSRC)
-CRTDSPF FILE(VETTEST/VTD100) SRCFILE(VETTEST/QDDSSRC)
-CRTDSPF FILE(VETTEST/VTD110) SRCFILE(VETTEST/QDDSSRC)
-```
-
-Two source requirements affect compilation. `VTR100` uses an additional keyed file, `RGPF00`, for the site label. Supply the site's matching file definition in the library list. `VTR110` starts with `**FREE` and also contains three fixed-form D declarations. Convert those declarations to free form in the test member before compiling it. See [IBM's fully free-form RPG rules](https://www.ibm.com/docs/en/i/7.5.0?topic=statements-fully-free-form).
-
-Compile the prepared programs with `CRTBNDRPG PGM(VETTEST/VTR100) SRCFILE(VETTEST/QRPGLESRC)` and the equivalent command for `VTR110`. Once the objects build, call `VETTEST/VTR110` in a 5250 session. Enter a surname from the test file and press Enter. To edit one of those records, call `VETTEST/VTR100` and enter its ID. The update path writes directly to `VTPF01`.
+After compiling the six source members in an IBM i test library, call `VETTEST/VTR110` in a 5250 session and enter a surname from the test data. Open `VETTEST/VTR100` and enter one of the resulting IDs on its inquiry screen. For a source build, supply `RGPF00` and convert the three fixed-form declarations in `VTR110` for its `**FREE` source mode. [Test library and compilation commands](https://github.com/mikelit15/veteranRPGLE/blob/14ed047654e49f1b31ae3bc9df07770bfc2695d3/README.md) · [IBM's fully free-form RPG rules](https://www.ibm.com/docs/en/i/7.5.0?topic=statements-fully-free-form)
