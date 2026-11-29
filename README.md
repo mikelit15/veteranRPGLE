@@ -10,9 +10,21 @@ A records clerk can look up a veteran by ID or find an ID by surname on a 5250 t
 | --- | --- |
 | [VTPF01](VTPF01) and [VTLF01A](VTLF01A) | IBM i Data Description Specifications (DDS) define the physical file keyed by veteran ID and a logical file keyed by last name and first name. Both expose the same record format, `VREC`. |
 | [VTD110](VTD110) and [VTR110](VTR110) | The display accepts a surname. The RPG program positions the logical file on that key, reads matching entries, and writes up to 13 subfile rows per page, including an end marker when it reaches the last match. |
-| [VTD100](VTD100) and [VTR100](VTR100) | The inquiry display retrieves one ID with its names, dates, service fields, cemetery, and image reference. F1 writes changes to the physical file. F12 resets the display and F3 exits. |
+| [VTD100](VTD100) and [VTR100](VTR100) | The inquiry display retrieves one ID with its names, dates, service fields, cemetery, and a display link. F1 writes changes to the physical file. F12 resets the display and F3 exits. |
 
 The terminal screens are DDS display files. The RPG source handles keystrokes and file access on the IBM i host. The inquiry program also reads a site label from `RGPF00`, a separate keyed file supplied at the installation.
+
+## Inquiry screen and update behavior
+
+The inquiry screen starts with a numeric record ID of up to six digits. Entering an existing ID causes `CHAIN` to position the physical file on that key and populate the detail fields. An unknown ID displays **Invalid Record Number**. Once a record is open, Enter leaves the clerk in the detail screen. F1 copies the edited first and last names, birth and death dates and years, war record, branch and cemetery back into `VREC`. F12 clears the ID and returns to lookup. [Inquiry display](VTD100) · [Update routine](VTR100)
+
+There are more fields in storage than on that screen. The file has separate middle name and suffix fields, raw and cleaned service text, and an image reference. The F1 routine writes only the editable subset listed above. The inquiry program assigns a fixed IBM URL to its on-screen link, so opening this program does not retrieve a scanned card from the record's `VIMG` value. Dates and four-character year fields are stored separately. The source's field-validation calls are commented out.
+
+## Following a surname across pages
+
+For a surname search the program positions the logical file with `SETLL`, then uses `READE` to read equal surnames in given-name order. The display defines both surname and first-name inputs, but the search routine uses the surname for its filter. Results show each record's numeric ID, surname, given name, death year and cemetery. Two people with the same names still have distinct IDs.
+
+Page Down loads more matches into the subfile. Page Up repositions using saved keys and reloads earlier entries. At the end the program writes `** END OF SEARCH **` into a row and suppresses further Page Down requests. The subfile displays results and the separate ID inquiry performs edits. [Search display](VTD110) · [Paging procedures](VTR110)
 
 ## Try it in a test library
 
