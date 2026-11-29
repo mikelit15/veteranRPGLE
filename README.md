@@ -20,6 +20,16 @@ The inquiry screen starts with a numeric record ID of up to six digits. Entering
 
 There are more fields in storage than on that screen. The file has separate middle name and suffix fields, raw and cleaned service text, and an image reference. The F1 routine writes only the editable subset listed above. The inquiry program assigns a fixed IBM URL to its on-screen link, so opening this program does not retrieve a scanned card from the record's `VIMG` value. Dates and four-character year fields are stored separately. The source's field-validation calls are commented out.
 
+## What survives a lookup and an F1 update
+
+A surname hit supplies the six-digit ID used by the other program. For example, if two people share a surname and birth year, a clerk can note the ID alongside the cemetery and death year on the result row, leave search, and enter that ID in the inquiry. The ID is the physical record key, so changing the person's spelling through the inquiry makes the corrected spelling available through the logical surname index.
+
+Three fields deserve attention when saving an older record. The physical file allows 75 characters for each raw war record and service branch, and 30 for the cemetery. The display fields accept only 40, 40 and 23 characters respectively. The RPG program assigns the stored values to those shorter display fields on lookup, then assigns them back on F1. Even a clerk editing only the surname can shorten a previously longer service description on that update. Viewing and leaving with F12 bypasses the F1 write. The separate cleaned service fields are outside this assignment list.
+
+![Physical-file widths, inquiry-display widths and the corresponding F1 assignments from the DDS and RPG source.](docs/screenshots/inquiry-field-widths.png)
+
+These are excerpts from the host source. The field widths and assignments can be inspected from a checkout. Exercising the update on a registration record requires an IBM i test library.
+
 ## Following a surname across pages
 
 For a surname search the program positions the logical file with `SETLL`, then uses `READE` to read equal surnames in given-name order. The display defines both surname and first-name inputs, but the search routine uses the surname for its filter. Results show each record's numeric ID, surname, given name, death year and cemetery. Two people with the same names still have distinct IDs.
